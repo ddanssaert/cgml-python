@@ -304,7 +304,29 @@ class GameSimulator:
             self._advance_phase()
 
     def _is_game_over(self) -> bool:
-        return self.game_state.current_state == "GameOver"
+        if self.game_state.current_state == "GameOver":
+            # Check for win_condition logic (if defined in flow)
+            win_cond = getattr(self.flow, "win_condition", None)
+            if win_cond and hasattr(win_cond, "evaluator"):
+                # Evaluate the condition/expression for result
+                try:
+                    # Resolve as operand using engine logic (supports max/min/etc)
+                    result = self.rules_engine.resolve_operand(win_cond.evaluator, self.game_state)
+                    # For now, just print the result or the description
+                    desc = getattr(win_cond, "description", "Win Condition")
+                    print(f"[{desc}] Evaluation Result: {result}")
+                except Exception as e:
+                    logger.error(f"Failed to evaluate win_condition: {e}")
+            elif isinstance(win_cond, dict) and "evaluator" in win_cond:
+                # Handle dict case
+                try:
+                    result = self.rules_engine.resolve_operand(win_cond["evaluator"], self.game_state)
+                    desc = win_cond.get("description", "Win Condition")
+                    print(f"[{desc}] Evaluation Result: {result}")
+                except Exception as e:
+                    logger.error(f"Failed to evaluate win_condition: {e}")
+            return True
+        return False
 
     def _advance_turn(self) -> None:
         num_players = len(self.game_state.players)
