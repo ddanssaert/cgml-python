@@ -509,9 +509,13 @@ class RulesEngine:
                 return self.evaluate_condition(Condition(not_=operand.not_), game_state, context)
             if getattr(operand, "max_", None) is not None:
                 vals = [self.resolve_operand(x, game_state, context) for x in operand.max_]
+                if len(vals) == 1 and isinstance(vals[0], (list, tuple)):
+                    vals = list(vals[0])
                 return max(vals)
             if getattr(operand, "min_", None) is not None:
                 vals = [self.resolve_operand(x, game_state, context) for x in operand.min_]
+                if len(vals) == 1 and isinstance(vals[0], (list, tuple)):
+                    vals = list(vals[0])
                 return min(vals)
             if getattr(operand, "sum_", None) is not None:
                 vals = [self.resolve_operand(x, game_state, context) for x in operand.sum_]
